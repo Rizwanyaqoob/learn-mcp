@@ -1,0 +1,7 @@
+# Copy this file to `.dev.vars` for local development. Never commit the copy.
+# Generate a fresh secret, for example with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# The origin this Worker is served from. `cf dev` serves on port 5173; for the
+# deployed Worker set this URL with `cf workers secrets update BETTER_AUTH_URL`.
+BETTER_AUTH_URL=http://localhost:5173
