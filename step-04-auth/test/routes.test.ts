@@ -7,6 +7,9 @@ describe("worker routes", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type") ?? "").toContain("text/html");
+    expect(response.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
     const html = await response.text();
     expect(html).toContain("Sign in to Stockroom Notes");
   });
@@ -15,6 +18,8 @@ describe("worker routes", () => {
     const response = await SELF.fetch("https://example.test/consent?client_id=made-up");
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("content-security-policy")).toBe("frame-ancestors 'none'");
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
     const html = await response.text();
     expect(html.toLowerCase()).toContain("invalid or has expired");
   });

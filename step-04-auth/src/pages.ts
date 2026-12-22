@@ -22,6 +22,18 @@ function jsString(value: string): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
+const PAGE_HEADERS = {
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "no-store",
+  // The consent and sign-in pages must never be framed, so another site
+  // cannot overlay a hidden Allow button on a signed-in user.
+  "content-security-policy": "frame-ancestors 'none'",
+  "x-frame-options": "DENY",
+  // Keep the signed OAuth query out of any Referer header.
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff",
+};
+
 function htmlPage(title: string, body: string): Response {
   const document = `<!doctype html>
 <html lang="en">
@@ -48,28 +60,17 @@ ${body}
 </body>
 </html>`;
 
-  return new Response(document, {
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": "no-store",
-    },
-  });
+  return new Response(document, { headers: PAGE_HEADERS });
 }
 
 function redirect(location: string, status = 303): Response {
-  return new Response(null, { status, headers: { location } });
+  return new Response(null, { status, headers: { location, "cache-control": "no-store" } });
 }
 
 function errorPage(message: string, status = 400): Response {
   return new Response(
     htmlPage("Sign-in problem", `<h1>Sign-in problem</h1><p>${escapeHtml(message)}</p>`).body,
-    {
-      status,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-      },
-    },
+    { status, headers: PAGE_HEADERS },
   );
 }
 

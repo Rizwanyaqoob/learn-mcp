@@ -53,6 +53,13 @@ export function createAuth(env: Env, baseURL: string) {
         loginPage: "/sign-in",
         consentPage: "/consent",
         resource,
+        // CIMD is the preferred client identity in MCP 2026-07-28. Keep DCR as
+        // the fallback for older clients that still require it, as the step
+        // asks. Anyone can register a public client, but no tool runs until a
+        // person signs in and approves the consent screen.
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        clientRegistrationDefaultApplicationType: "infer",
         // The token carries the company the user is acting for. The role is
         // only a hint here; `/mcp` re-reads membership and role from D1 on
         // every request so a removal or demotion applies immediately.
